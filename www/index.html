@@ -54,6 +54,7 @@ td.r,th.r{text-align:right}.mut{color:var(--mut)}.bad{color:var(--bad)}.good{col
 #print{display:none}
 .sbt{display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 8px;padding:7px;background:#1e293b;color:#cbd5e1;border:0;border-radius:8px;cursor:pointer;font-size:15px;line-height:1}.sbt:hover{background:#334155}
 #app{transition:grid-template-columns .18s ease}
+.vhrow{cursor:pointer}.vhrow:hover td{background:#f1f5f9}.vhv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}.vhv summary{cursor:pointer;list-style:none}.vhv summary::-webkit-details-marker{display:none}.vhimg{height:64px;border-radius:6px;margin:4px 6px 0 0;cursor:zoom-in;vertical-align:top}.vhimg.big{height:auto;width:100%;cursor:zoom-out}.vhsug{border:1px solid var(--line);border-radius:8px;padding:8px;margin:-4px 0 10px;background:#f8fafc}
 @media(min-width:901px){#app.col{grid-template-columns:68px minmax(0,1fr)}#app.col main{max-width:none}#app.col .side{padding:14px 6px;overflow-x:hidden}#app.col .nl,#app.col .brand b,#app.col .brand small{display:none}#app.col .brand{padding:4px 0 10px;text-align:center}#app.col .brand img{height:28px}
 #app.col .side nav a{position:relative;justify-content:center;padding:10px 0;font-size:18px}#app.col .side .bd{position:absolute;top:1px;right:3px;margin:0;font-size:9px;padding:0 5px}#app.col .role{padding:8px 0;text-align:center;font-size:11px}#app.col .role a{margin:0}}
 @media(max-width:900px){.sbt{display:none}}
@@ -2555,7 +2556,7 @@ const modalOpen=()=>$('#modal').classList.contains('show');
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 const opts=(obj,sel)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'"'+(k===sel?' selected':'')+'>'+esc(v)+'</option>').join('');
 const arrOpts=(arr,sel)=>arr.map(v=>'<option'+(v===sel?' selected':'')+'>'+esc(v)+'</option>').join('');
-const NAV=[['dashboard','Dashboard',1,'📊'],['jobs','Jobs Board',1,'🚗'],['appts','Bookings',1,'📅'],['sell','Sell Products',1,'🛒'],['invoices','Bills',1,'🧾'],['customers','Customers',1,'👥'],['leads','Enquiries',1,'📞'],['crm','Campaigns (CRM)',0,'📣'],['reminders','Reminders',1,'🔔'],['memberships','Wash Passes',1,'🎟️'],['stock','Stock',1,'📦'],['services','Services & Prices',0,'🏷️'],['staff','Staff',0,'🧑‍🔧'],['expenses','Expenses',0,'💸'],['reports','Reports',0,'📈'],['settings','Settings',0,'⚙️'],['help','Help & Guide',1,'❓']];
+const NAV=[['dashboard','Dashboard',1,'📊'],['jobs','Jobs Board',1,'🚗'],['appts','Bookings',1,'📅'],['sell','Sell Products',1,'🛒'],['invoices','Bills',1,'🧾'],['customers','Customers',1,'👥'],['history','Vehicle History',1,'🔎'],['leads','Enquiries',1,'📞'],['crm','Campaigns (CRM)',0,'📣'],['reminders','Reminders',1,'🔔'],['memberships','Wash Passes',1,'🎟️'],['stock','Stock',1,'📦'],['services','Services & Prices',0,'🏷️'],['staff','Staff',0,'🧑‍🔧'],['expenses','Expenses',0,'💸'],['reports','Reports',0,'📈'],['settings','Settings',0,'⚙️'],['help','Help & Guide',1,'❓']];
 function badge(v){let n=0;if(v==='jobs')n=S.jobs.filter(j=>['waiting','progress','ready'].includes(j.status)).length;if(v==='reminders')n=reminderList().filter(r=>!r.sent).length+docsList().filter(r=>!r.sent).length;if(v==='stock')n=lowStock().length;if(v==='leads')n=leadsDue().length;if(v==='appts')n=S.appts.filter(a=>a.date===today()&&a.status==='booked').length;return n?'<span class="bd">'+n+'</span>':''}
 function render(){
  if(!S.ready)return;
@@ -2733,7 +2734,7 @@ function mkSvcLine(sv,size){return{type:'service',refId:sv.id,name:sv.name,qty:1
 function openJobForm(title){
  const j=ui.jf;
  const chips=CATS.map(c=>{const L=S.services.filter(s=>s.cat===c&&s.active);return L.length?'<div class="mut" style="font-size:12px;margin:6px 0 2px">'+c+'</div>'+L.map(s=>'<span class="chip" data-act="jfSvc" data-id="'+s.id+'">'+esc(s.name)+' <small id="jp_'+s.id+'"></small></span>').join(''):''}).join('');
- openModal(title,'<div class="row3"><div class="f"><label>Vehicle number *</label><input id="jf_veh" value="'+esc(fmtVeh(j.vehicleNo))+'" placeholder="MH12 AB 1234" style="text-transform:uppercase" data-in="jfVeh" autocomplete="off"></div><div class="f"><label>Car model</label><input id="jf_model" value="'+esc(j.model)+'" placeholder="Swift, Creta…"></div><div class="f"><label>Car size *</label><select id="jf_size" data-ch="jfSize">'+opts(SIZES,j.size)+'</select></div></div><div class="row2"><div class="f"><label>Customer name</label><input id="jf_name" value="'+esc(j.name)+'"></div><div class="f"><label>Mobile (for WhatsApp)</label><input id="jf_phone" value="'+esc(j.phone)+'" inputmode="tel"></div></div><div id="jf_info" style="margin-bottom:8px"></div>'+
+ openModal(title,'<div class="row3"><div class="f"><label>Vehicle number *</label><input id="jf_veh" value="'+esc(fmtVeh(j.vehicleNo))+'" placeholder="MH12 AB 1234" style="text-transform:uppercase" data-in="jfVeh" autocomplete="off"></div><div class="f"><label>Car model</label><input id="jf_model" value="'+esc(j.model)+'" placeholder="Swift, Creta…"></div><div class="f"><label>Car size *</label><select id="jf_size" data-ch="jfSize">'+opts(SIZES,j.size)+'</select></div></div><div class="row2"><div class="f"><label>Customer name</label><input id="jf_name" value="'+esc(j.name)+'" data-in="jfOwner" autocomplete="off"></div><div class="f"><label>Mobile (for WhatsApp)</label><input id="jf_phone" value="'+esc(j.phone)+'" inputmode="tel" data-in="jfOwner" autocomplete="off"></div></div><div id="jf_info" style="margin-bottom:8px"></div>'+
  '<div class="f"><label>Select services (price picked by car size)</label><div style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 8px">'+chips+'</div></div><div id="jfLines"></div>'+
  '<div class="row3"><div class="f"><label>Assign to staff</label><select id="jf_staff"><option value="">— none —</option>'+S.staff.filter(s=>s.active).map(s=>'<option value="'+s.id+'"'+(s.id===j.staffId?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div><div class="f" style="grid-column:span 2"><label>Existing damage / belongings / customer request</label><input id="jf_notes" value="'+esc(j.notes)+'" placeholder="e.g. scratch on left door, dashcam left in car"></div></div>'+
  '<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--acc)">Vehicle intake &amp; promised time (odometer, fuel, damage checklist)</summary><div class="row3" style="margin-top:8px"><div class="f"><label>Odometer (km)</label><input id="jf_odo" type="number" value="'+esc(j.odo||'')+'"></div><div class="f"><label>Fuel level</label><select id="jf_fuel">'+arrOpts(['—','Empty','1/4','1/2','3/4','Full'],j.fuel||'—')+'</select></div><div class="f"><label>Promised delivery</label><input id="jf_eta" type="datetime-local" value="'+esc(j.eta||'')+'"></div></div><label>Noted at intake (tap to mark)</label><div id="jf_chk">'+CHK.map(c=>'<span class="chip'+((j.chk||[]).includes(c)?' on':'')+'" data-act="jfChk" data-c="'+esc(c)+'">'+esc(c)+'</span>').join('')+'</div></details>'+
@@ -2756,7 +2757,8 @@ function jfLookup(){
  if(v.model&&!val('jf_model'))$('#jf_model').value=v.model;
  if(!ui.jf.lines.length&&v.size){$('#jf_size').value=v.size;ui.jf.size=v.size}
  const inv=activeInv().filter(i=>i.vehicleNo===no).sort((a,b)=>a.date<b.date?1:-1);const d=c?customerDue(c.id):0;const ms=activeMems(no,c&&c.phone);
- info.innerHTML='<span class="tag g">Returning customer</span> '+inv.length+' visit(s)'+(inv[0]?', last '+dmy(inv[0].date)+': '+esc(inv[0].lines.map(l=>l.name).join(', ')):'')+(d>0?' <span class="tag r">Due '+money(d)+'</span>':'')+ms.map(m=>' <span class="tag y">Pass: '+esc(m.serviceName)+' '+(m.total-m.used)+' left</span>').join('');
+ const lo=(vhVisits(no).find(x=>x.odo)||{}).odo;
+ info.innerHTML='<span class="tag g">Returning customer</span> '+inv.length+' visit(s)'+(inv[0]?', last '+dmy(inv[0].date)+': '+esc(inv[0].lines.map(l=>l.name).join(', ')):'')+(lo?' · last odometer '+esc(lo)+' km':'')+' <a data-act="vhOpen" data-no="'+esc(no)+'" style="cursor:pointer;color:var(--acc)">📜 Full history</a>'+(d>0?' <span class="tag r">Due '+money(d)+'</span>':'')+ms.map(m=>' <span class="tag y">Pass: '+esc(m.serviceName)+' '+(m.total-m.used)+' left</span>').join('');
  refreshJF();
 }
 A.jfSvc=d=>{const j=ui.jf,i=j.lines.findIndex(l=>l.type==='service'&&l.refId===d.id);if(i>=0)j.lines.splice(i,1);else j.lines.push(mkSvcLine(svcById(d.id),j.size));refreshJF()};
@@ -2903,7 +2905,7 @@ A.warPrint=d=>{const i=S.invoices.find(x=>x.id===d.id),s=S.settings;const ls=i.l
 A.custEdit=d=>{const c=d.id?S.customers.find(x=>x.id===d.id):{name:'',phone:'',notes:''};openModal(d.id?'Edit customer':'Add customer','<div class="f"><label>Name</label><input id="cu_name" value="'+esc(c.name)+'"></div><div class="f"><label>Mobile</label><input id="cu_phone" value="'+esc(c.phone)+'"></div><div class="f"><label>Notes</label><input id="cu_notes" value="'+esc(c.notes||'')+'"></div><div class="f"><label>Birthday (optional, for greetings)</label><input id="cu_bday" type="date" value="'+esc(c.bday||'')+'"></div><div class="foot"><button data-act="close">Cancel</button><button class="pri" data-act="custSave" data-id="'+(d.id||'')+'">Save</button></div>')};
 A.custSave=d=>{const n=val('cu_name').trim();if(!n){toast('Enter name');return}let c=d.id?S.customers.find(x=>x.id===d.id):{id:uid(),created:today()};c.name=n;c.phone=val('cu_phone').replace(/\D/g,'');c.notes=val('cu_notes');c.bday=val('cu_bday');put('customers',c);closeModal();render()};
 A.custView=d=>{const c=S.customers.find(x=>x.id===d.id);const vs=S.vehicles.filter(v=>v.customerId===c.id);const L=activeInv().filter(i=>i.customerId===c.id).sort((a,b)=>a.date<b.date?1:-1);const due=customerDue(c.id);
- openModal(esc(c.name),'<div class="mut">'+esc(c.phone)+' '+(c.notes?'· '+esc(c.notes):'')+'</div><div style="margin:8px 0">'+vs.map(v=>'<span class="tag" style="cursor:pointer" title="Edit vehicle / insurance / PUC dates" data-act="vehEdit" data-id="'+v.id+'">'+esc(fmtVeh(v.number))+(v.model?' · '+esc(v.model):'')+' ✎</span> ').join('')+'</div><div class="grid '+(S.settings.loyaltyPct>0?'g4':'g3')+'" style="margin-bottom:10px">'+(S.settings.loyaltyPct>0?'<div class="stat"><span>⭐ Points</span><b>'+custPoints(c.id)+'</b></div>':'')+'<div class="stat"><span>Visits</span><b>'+L.length+'</b></div><div class="stat"><span>Total spent</span><b>'+money(sum(L,i=>i.total))+'</b></div><div class="stat"><span>Due</span><b class="'+(due>0?'bad':'')+'">'+money(due)+'</b></div></div><div style="max-height:260px;overflow:auto"><table>'+L.map(i=>'<tr><td>'+dmy(i.date)+'</td><td>'+esc(i.lines.map(l=>l.name).join(', '))+'</td><td class="r">'+money(i.total)+'</td></tr>').join('')+'</table></div>'+commLog(c)+'<div class="foot"><button data-act="custEdit" data-id="'+c.id+'">Edit</button>'+(c.phone?'<button data-act="msgOpen" data-id="'+c.id+'">💬 Message</button>':'')+(due>0?'<button data-act="stmtPrint" data-id="'+c.id+'">🖨 Statement</button>'+(c.phone?'<button data-act="stmtWa" data-id="'+c.id+'">📄 Statement (WhatsApp)</button>':'')+'<button class="pri" data-act="custCollect" data-id="'+c.id+'">Collect due</button>':'')+'<button data-act="close">Close</button></div>',true)};
+ openModal(esc(c.name),'<div class="mut">'+esc(c.phone)+' '+(c.notes?'· '+esc(c.notes):'')+'</div><div style="margin:8px 0">'+vs.map(v=>'<span class="tag" style="cursor:pointer" title="Edit vehicle / insurance / PUC dates" data-act="vehEdit" data-id="'+v.id+'">'+esc(fmtVeh(v.number))+(v.model?' · '+esc(v.model):'')+' ✎</span><span class="tag" style="cursor:pointer" title="Service history" data-act="vhOpen" data-no="'+esc(v.number)+'">📜 History</span> ').join('')+'</div><div class="grid '+(S.settings.loyaltyPct>0?'g4':'g3')+'" style="margin-bottom:10px">'+(S.settings.loyaltyPct>0?'<div class="stat"><span>⭐ Points</span><b>'+custPoints(c.id)+'</b></div>':'')+'<div class="stat"><span>Visits</span><b>'+L.length+'</b></div><div class="stat"><span>Total spent</span><b>'+money(sum(L,i=>i.total))+'</b></div><div class="stat"><span>Due</span><b class="'+(due>0?'bad':'')+'">'+money(due)+'</b></div></div><div style="max-height:260px;overflow:auto"><table>'+L.map(i=>'<tr><td>'+dmy(i.date)+'</td><td>'+esc(i.lines.map(l=>l.name).join(', '))+'</td><td class="r">'+money(i.total)+'</td></tr>').join('')+'</table></div>'+commLog(c)+'<div class="foot"><button data-act="custEdit" data-id="'+c.id+'">Edit</button>'+(c.phone?'<button data-act="msgOpen" data-id="'+c.id+'">💬 Message</button>':'')+(due>0?'<button data-act="stmtPrint" data-id="'+c.id+'">🖨 Statement</button>'+(c.phone?'<button data-act="stmtWa" data-id="'+c.id+'">📄 Statement (WhatsApp)</button>':'')+'<button class="pri" data-act="custCollect" data-id="'+c.id+'">Collect due</button>':'')+'<button data-act="close">Close</button></div>',true)};
 A.custCollect=d=>openCollect(d.id);
 /* reminders */
 A.remMark=d=>{S.settings.reminders[d.k+'|'+d.last]=today();saveSettings();render()};
@@ -3162,6 +3164,84 @@ IN.payF=t=>{const st=PST(t.dataset.w),p=st.pays[+t.dataset.i];p[t.dataset.f]=t.d
 CH.payF=t=>{IN.payF(t);if(t.dataset.f==='mode')calcFor(t.dataset.w)};
 IN.ieLine=t=>{const l=ui.ie.lines[+t.dataset.i];l[t.dataset.f]=Math.max(0,num(t.value));if(t.dataset.f==='qty'&&l.qty<1)l.qty=1;const a=$('#iel_'+t.dataset.i);if(a)a.textContent=money(lineAmt(l));ieCalc()};
 IN.ieCalc=()=>ieCalc();
+
+/* ---- vehicle history ---- */
+const vhDay=iso=>{if(!iso)return'';if(/^\d{4}-\d\d-\d\d$/.test(iso))return iso;const d=new Date(iso);if(isNaN(d))return String(iso).slice(0,10);const z=n=>(n<10?'0':'')+n;return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+function vhOwner(no){
+ const v=S.vehicles.find(x=>x.number===no);let c=v&&S.customers.find(x=>x.id===v.customerId);
+ let name=c?c.name:'',phone=c?c.phone:'';
+ if(!name&&!phone){const j=S.jobs.filter(x=>x.vehicleNo===no).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?1:-1)[0];const i=activeInv().filter(x=>x.vehicleNo===no).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?1:-1)[0];const s=j||i;if(s){name=s.name||s.customerName||'';phone=s.phone||''}}
+ return{v,c,name,phone};
+}
+function vhVisits(no){
+ const jobs=S.jobs.filter(j=>j.vehicleNo===no&&j.status!=='cancelled');
+ const jobIds=new Set(jobs.map(j=>j.id));
+ const out=jobs.map(j=>{const inv=j.invoiceId?S.invoices.find(i=>i.id===j.invoiceId&&i.status!=='cancelled'):null;return{key:j.createdAt||'',date:vhDay(j.createdAt),job:j,inv,lines:j.lines,odo:j.odo,notes:j.notes,staffId:j.staffId,status:j.status,photos:j.photos||{before:[],after:[]},total:inv?inv.total:sum(j.lines,l=>l.qty*l.price),due:inv?dueOf(inv):null}});
+ activeInv().filter(i=>i.vehicleNo===no&&!(i.jobId&&jobIds.has(i.jobId))).forEach(i=>out.push({key:i.createdAt||i.date,date:i.date,job:null,inv:i,lines:i.lines,odo:'',notes:'',staffId:i.staffId,status:i.kind==='membership'?'pass':'billed',photos:{before:[],after:[]},total:i.total,due:dueOf(i)}));
+ return out.sort((a,b)=>a.key<b.key?1:-1);
+}
+function vhCandidates(){
+ const set=new Set();S.vehicles.forEach(v=>set.add(v.number));S.jobs.forEach(j=>j.vehicleNo&&set.add(j.vehicleNo));S.invoices.forEach(i=>i.vehicleNo&&set.add(i.vehicleNo));
+ return[...set].map(no=>{const o=vhOwner(no),vs=vhVisits(no);return{no,model:(o.v&&o.v.model)||(S.jobs.find(j=>j.vehicleNo===no&&j.model)||{}).model||'',name:o.name,phone:o.phone,visits:vs.length,last:vs[0]?vs[0].date:''}});
+}
+function vhResults(q){
+ const all=vhCandidates();q=String(q||'').trim();
+ let L;
+ if(!q)L=all.sort((a,b)=>a.last<b.last?1:-1).slice(0,12);
+ else{const n=normVeh(q),t=q.toLowerCase(),dg=q.replace(/\D/g,'');
+  L=all.filter(x=>(n&&x.no.includes(n))||(x.name||'').toLowerCase().includes(t)||(dg.length>=3&&String(x.phone||'').includes(dg))||(x.model||'').toLowerCase().includes(t)).sort((a,b)=>a.last<b.last?1:-1).slice(0,40)}
+ if(!L.length)return'<div class="card mut">'+(q?'No vehicle, owner or phone matches “'+esc(q)+'”. Check the spelling, or search with just the last 4 digits of the number.':'No vehicles yet — they appear here after the first job.')+'</div>';
+ return'<div class="card"><div class="mut" style="margin-bottom:6px">'+(q?L.length+' match(es) — tap a row':'Recent vehicles — or search above')+'</div><table><thead><tr><th>Vehicle</th><th>Model</th><th>Owner</th><th>Phone</th><th class="r">Visits</th><th>Last visit</th></tr></thead><tbody>'+L.map(x=>'<tr class="vhrow" data-act="vhOpen" data-no="'+esc(x.no)+'"><td><b>'+esc(fmtVeh(x.no))+'</b></td><td>'+esc(x.model)+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.phone||'')+'</td><td class="r">'+x.visits+'</td><td>'+(x.last?dmy(x.last):'—')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+VIEWS.history=()=>'<h1>Vehicle History</h1><div class="card"><input id="vh_q" data-in="vhQ" placeholder="🔎 Type vehicle number, owner name or phone (e.g. 1234, Ramesh, 98765…)" autocomplete="off" style="width:100%;font-size:16px;padding:12px" value="'+esc(ui.vhq||'')+'"></div><div id="vh_res">'+vhResults(ui.vhq)+'</div>';
+IN.vhQ=t=>{ui.vhq=t.value;const r=$('#vh_res');if(r)r.innerHTML=vhResults(t.value)};
+const VHST={waiting:'Waiting',progress:'In progress',ready:'Ready',done:'Delivered',estimate:'Estimate',billed:'Billed',pass:'Wash pass'};
+function vhVisitHTML(x,i){
+ const staff=x.staffId&&(S.staff.find(s=>s.id===x.staffId)||{}).name;
+ const svc=x.lines.map(l=>esc(l.name)+(l.qty>1?' ×'+l.qty:'')).join(', ')||'—';
+ const ph=(x.photos.before||[]).concat(x.photos.after||[]);
+ const body=(x.notes?'<div style="margin:6px 0"><b>Notes / request:</b> '+esc(x.notes)+'</div>':'')+
+  '<table style="margin-top:6px"><tbody>'+x.lines.map(l=>'<tr><td>'+esc(l.name)+(l.qty>1?' ×'+l.qty:'')+'</td><td class="r">'+money(l.qty*l.price)+'</td></tr>').join('')+'</tbody></table>'+
+  (x.job&&x.job.fuel?'<div class="mut">Fuel: '+esc(x.job.fuel)+'</div>':'')+
+  (ph.length?'<div class="mut" style="margin-top:6px">Photos (tap to enlarge)</div>'+(x.photos.before||[]).map(s=>'<img class="vhimg" data-act="vhImg" src="'+s+'" title="Before">').join('')+(x.photos.after||[]).map(s=>'<img class="vhimg" data-act="vhImg" src="'+s+'" title="After">').join(''):'')+
+  (x.inv?'<div style="margin-top:8px"><button class="sm" data-act="invView" data-id="'+x.inv.id+'">View bill '+esc(x.inv.no)+'</button></div>':'');
+ return'<details class="vhv"'+(i===0?' open':'')+'><summary><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>'+dmy(x.date)+'</b><span class="tag">'+esc(VHST[x.status]||x.status)+'</span>'+(x.job?'<span class="mut">'+esc(x.job.no||'')+'</span>':'')+(x.odo?'<span class="mut">'+esc(x.odo)+' km</span>':'')+(staff?'<span class="mut">by '+esc(staff)+'</span>':'')+'<span class="sp"></span><b>'+money(x.total)+'</b>'+(x.due>0?'<span class="tag r">Due '+money(x.due)+'</span>':'')+'</div><div style="margin-top:4px">'+svc+'</div></summary>'+body+'</details>';
+}
+A.vhImg=(d,el)=>el.classList.toggle('big');
+A.vhOpen=d=>{
+ const no=d.no,o=vhOwner(no),V=vhVisits(no),v=o.v;
+ const done=V.filter(x=>x.inv);const spent=sum(done,x=>x.inv.total),due=sum(done,x=>x.due||0);
+ const odo=(V.find(x=>x.odo)||{}).odo;const t=today();
+ const doc=(k,n)=>v&&v[k]?'<span class="tag '+(v[k]<t?'r':v[k]<=addDays(t,30)?'y':'g')+'">'+n+' '+dmy(v[k])+(v[k]<t?' (expired)':'')+'</span> ':'';
+ const mems=activeMems(no,o.phone);
+ openModal('🔎 '+esc(fmtVeh(no))+(v&&v.model?' · '+esc(v.model):''),
+  '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><div><b>'+esc(o.name||'Owner not saved')+'</b><div class="mut">'+esc(o.phone||'')+'</div></div><span class="sp"></span>'+(o.phone?'<button class="sm" data-act="vhWa" data-no="'+esc(no)+'">📤 Send history on WhatsApp</button>':'')+(v?'<button class="sm" data-act="vehEdit" data-id="'+v.id+'">✎ Insurance / PUC</button>':'')+'<button class="pri sm" data-act="vhNewJob" data-no="'+esc(no)+'">+ New job</button></div>'+
+  '<div class="grid g4" style="margin-bottom:10px"><div class="card stat"><span>Visits</span><b>'+V.length+'</b></div><div class="card stat"><span>Total billed</span><b>'+money(spent)+'</b></div><div class="card stat"><span>Pending due</span><b class="'+(due>0?'bad':'')+'">'+(due>0?money(due):'—')+'</b></div><div class="card stat"><span>Last odometer</span><b>'+(odo?esc(odo)+' km':'—')+'</b></div></div>'+
+  '<div style="margin-bottom:8px">'+doc('insExp','Insurance')+doc('pucExp','PUC')+mems.map(m=>'<span class="tag y">Pass: '+esc(m.serviceName)+' '+(m.total-m.used)+' left</span>').join(' ')+'</div>'+
+  (V.length?V.map(vhVisitHTML).join(''):'<div class="card mut">No jobs or bills recorded for this vehicle yet.</div>')+
+  '<div class="foot"><button data-act="close">Close</button></div>',true);
+};
+A.vhNewJob=d=>{ui.jf=newJobObj();const o=vhOwner(d.no);ui.jf.vehicleNo=d.no;ui.jf.name=o.name;ui.jf.phone=o.phone;if(o.v){ui.jf.model=o.v.model||'';ui.jf.size=o.v.size||'sedan'}openJobForm('New Job');jfLookup()};
+A.vhWa=d=>{
+ const no=d.no,o=vhOwner(no),V=vhVisits(no).filter(x=>x.status!=='estimate').slice(0,10);
+ const m='Hello '+(o.name||'')+', service history of '+fmtVeh(no)+' at '+S.settings.shopName+':\n'+V.map(x=>'• '+dmy(x.date)+' – '+(x.lines.map(l=>l.name).join(', ')||'—')+(x.odo?' ('+x.odo+' km)':'')+' – '+money(x.total)).join('\n')+(S.settings.phone?'\nCall: '+S.settings.phone:'');
+ window.openExternal(waLink(o.phone,m));
+};
+/* job form: type the owner's name or phone -> their vehicles are suggested */
+IN.jfOwner=t=>{
+ const row=t.closest('.row3,.row2');if(!row)return;let s=$('#jf_sugg');if(!s){s=document.createElement('div');s.id='jf_sugg';s.className='vhsug';row.insertAdjacentElement('afterend',s)}
+ const q=t.value.trim(),dg=q.replace(/\D/g,'');
+ if((t.id==='jf_name'&&q.length<2)||(t.id==='jf_phone'&&dg.length<3)){s.remove();return}
+ const C=S.customers.filter(c=>t.id==='jf_phone'?String(c.phone||'').includes(dg):(c.name||'').toLowerCase().includes(q.toLowerCase())).slice(0,5);
+ if(!C.length){s.remove();return}
+ s.innerHTML='<div class="mut" style="margin-bottom:4px">Existing customers — tap a car to fill everything</div>'+C.map(c=>{const vs=S.vehicles.filter(v=>v.customerId===c.id);return'<div style="margin-bottom:4px"><b>'+esc(c.name)+'</b> <span class="mut">'+esc(c.phone||'')+'</span> '+(vs.length?vs.map(v=>'<span class="chip" data-act="jfPick" data-no="'+esc(v.number)+'" data-cid="'+c.id+'">'+esc(fmtVeh(v.number))+(v.model?' · '+esc(v.model):'')+'</span>').join(''):'<span class="chip" data-act="jfPick" data-no="" data-cid="'+c.id+'">Use this customer (no car saved)</span>')+'</div>'}).join('');
+};
+A.jfPick=d=>{
+ const c=S.customers.find(x=>x.id===d.cid);if(!c)return;
+ $('#jf_name').value=c.name;$('#jf_phone').value=c.phone||'';
+ if(d.no){$('#jf_veh').value=fmtVeh(d.no);$('#jf_model').value='';$('#jf_size').value=ui.jf.size;jfLookup()}
+ const s=$('#jf_sugg');if(s)s.remove();
+};
 /* ---- help ---- */
 VIEWS.help=()=>{
  const st=(t,b)=>'<div class="card"><h2>'+t+'</h2>'+b+'</div>';
