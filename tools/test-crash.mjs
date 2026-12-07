@@ -15,7 +15,7 @@ const map = r => Object.fromEntries(r.map(x => [x.store + '/' + x.id, JSON.parse
 async function scenario(name, seedFn, actionFn, checkFn){
   // dry run to count statements
   let total = 0;
-  { const f = path.join(tmp, name + '-dry.db'); const db = openFile(f); const drv = driverFor(db, {beforeExecute: async () => { total++; }}); const a = Sql.create(drv, {coalesceMs: 1}); await a.init(); total = 0; await seedFn(a); const before = total; total = 0; await actionFn(a); await a.flushAndClose(); total = total; }
+  { const f = path.join(tmp, name + '-dry.db'); const db = openFile(f); const drv = driverFor(db, {beforeExecute: async () => { total++; }}); const a = Sql.create(drv, {coalesceMs: 1}); await a.init(); total = 0; await seedFn(a); const before = total; total = 0; await actionFn(a); await a.flushAndClose(); }
   const actionStatements = total;
   for(let k = 1; k <= actionStatements + 1; k++){
     const f = path.join(tmp, name + '-' + k + '.db'); const db = openFile(f);
@@ -70,6 +70,6 @@ async function scenario(name, seedFn, actionFn, checkFn){
   const a = Sql.create(drv, {coalesceMs: 1, onError: () => {}}); await a.init(); await a.put('customers', 'old', {id: 'old'}).catch(() => {});
   await a.replaceAll([{store: 'customers', id: 'n1', obj: {id: 'n1'}}]).catch(() => {}); armed = false;
   await a.replaceAll([{store: 'customers', id: 'n1', obj: {id: 'n1'}}]);
-  t('second restore after a crashed one gives exact backup', Object.keys(map(dump(f))).join() === 'customers/n1', Object.keys(map(dump(f)))); }
-fs.rmSync(tmp, {recursive: true, force: true});
+  t('second restore after a crashed one gives exact backup', Object.keys(map(dump(f))).join() === 'customers/n1', Object.keys(map(dump(f)))); db.close(); }
+try{ fs.rmSync(tmp, {recursive: true, force: true, maxRetries: 10, retryDelay: 100}); }catch(e){ /* Windows may keep a file busy for a moment; harmless temp files */ }
 t.done(); process.exit(process.exitCode || 0);

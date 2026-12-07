@@ -25,5 +25,5 @@ t('restore works on the upgraded schema', (await a.getStore('invoices')).rows.le
 await a.flushAndClose();
 // shipped migrations are numbered 0001.. without gaps, and 0001 is the one this test relies on
 const files = migrationFiles(); t('migrations numbered without gaps', files.every((x, i) => x.startsWith(String(i + 1).padStart(4, '0'))), files);
-fs.rmSync(tmp, {recursive: true, force: true});
+try{ fs.rmSync(tmp, {recursive: true, force: true, maxRetries: 10, retryDelay: 100}); }catch(e){ /* Windows may keep a file busy for a moment */ }
 t.done(); process.exit(process.exitCode || 0);
