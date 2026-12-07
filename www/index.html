@@ -52,6 +52,11 @@ td.r,th.r{text-align:right}.mut{color:var(--mut)}.bad{color:var(--bad)}.good{col
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .login{max-width:340px;margin:12vh auto;text-align:center;grid-column:1/-1;width:100%}.login input{text-align:center;font-size:20px;letter-spacing:6px}.login.wiz{margin:2vh auto;width:min(620px,calc(100vw - 24px));max-width:none}.login.wiz input{text-align:left;font-size:15px;letter-spacing:0}
 #print{display:none}
+.sbt{display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 8px;padding:7px;background:#1e293b;color:#cbd5e1;border:0;border-radius:8px;cursor:pointer;font-size:15px;line-height:1}.sbt:hover{background:#334155}
+#app{transition:grid-template-columns .18s ease}
+@media(min-width:901px){#app.col{grid-template-columns:68px minmax(0,1fr)}#app.col .side{padding:14px 6px;overflow-x:hidden}#app.col .nl,#app.col .brand b,#app.col .brand small{display:none}#app.col .brand{padding:4px 0 10px;text-align:center}#app.col .brand img{height:28px}
+#app.col .side nav a{position:relative;justify-content:center;padding:10px 0;font-size:18px}#app.col .side .bd{position:absolute;top:1px;right:3px;margin:0;font-size:9px;padding:0 5px}#app.col .role{padding:8px 0;text-align:center;font-size:11px}#app.col .role a{margin:0}}
+@media(max-width:900px){.sbt{display:none}}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:column}.side nav{display:flex;overflow:auto;gap:4px}.side nav a{white-space:nowrap}.role{display:none}
 .board,.g4,.g6,.g3{grid-template-columns:1fr 1fr}main{padding:12px}.row3{grid-template-columns:1fr}}
 @media(max-width:560px){.hm{display:none}.stk td .sm{margin:2px 0}.board,.g3,.g2,.row2{grid-template-columns:1fr}.g4,.g6{grid-template-columns:1fr 1fr}.stat b{font-size:19px}}
@@ -2556,8 +2561,10 @@ function render(){
  if(!S.ready)return;
  if(!R()&&!NAV.find(n=>n[0]===view&&n[2]))view='dashboard';
  const nav=NAV.filter(n=>R()||n[2]);
- $('#app').innerHTML='<aside class="side"><div class="brand">'+(S.settings.logo?'<img src="'+S.settings.logo+'" style="height:30px;border-radius:5px;vertical-align:middle;background:#fff"> ':'🚗 ')+'<b>'+esc(S.settings.shopName)+'</b><small>Manokshmi CarCare</small><small>Product of Manokshmi Technologies</small></div><nav>'+nav.map(n=>'<a data-act="nav" data-v="'+n[0]+'" class="'+(view===n[0]?'on':'')+'">'+n[3]+' '+n[1]+badge(n[0])+'</a>').join('')+'</nav><div class="role">'+(R()?'Owner':'Staff')+(hasPin()?'<a data-act="logout">Lock</a>':'')+'</div></aside><main>'+(VIEWS[view]||VIEWS.dashboard)()+'</main>';
+ $('#app').innerHTML='<aside class="side"><button class="sbt" data-act="sbt" title="Collapse / expand menu">'+(sideCol()?'»':'«')+'</button><div class="brand">'+(S.settings.logo?'<img src="'+S.settings.logo+'" style="height:30px;border-radius:5px;vertical-align:middle;background:#fff"> ':'🚗 ')+'<b>'+esc(S.settings.shopName)+'</b><small>Manokshmi CarCare</small><small>Product of Manokshmi Technologies</small></div><nav>'+nav.map(n=>'<a data-act="nav" data-v="'+n[0]+'" class="'+(view===n[0]?'on':'')+'" title="'+esc(n[1])+'">'+n[3]+' <span class="nl">'+n[1]+'</span>'+badge(n[0])+'</a>').join('')+'</nav><div class="role"><span class="nl">'+(R()?'Owner':'Staff')+'</span>'+(hasPin()?'<a data-act="logout">Lock</a>':'')+'</div></aside><main>'+(VIEWS[view]||VIEWS.dashboard)()+'</main>';
+ $('#app').classList.toggle('col',sideCol());
 }
+function sideCol(){try{return localStorage.getItem('carCareSideCol')==='1'}catch(e){return false}}
 function go(v){view=v;ui.q='';render();window.scrollTo(0,0)}
 
 /* ================= views ================= */
@@ -2716,6 +2723,7 @@ VIEWS.settings=()=>{
 const A={};
 A.close=()=>closeModal();
 A.nav=d=>go(d.v);
+A.sbt=()=>{const c=!sideCol();try{localStorage.setItem('carCareSideCol',c?'1':'0')}catch(e){}const a=$('#app');a.classList.toggle('col',c);const b=a.querySelector('.sbt');if(b)b.textContent=c?'»':'«'};
 A.logout=()=>{role='owner';S.authed=false;showLogin()};
 /* jobs */
 function newJobObj(){return{chk:[],odo:'',fuel:'',eta:'',id:null,status:'waiting',vehicleNo:'',name:'',phone:'',size:'sedan',model:'',lines:[],staffId:'',notes:'',photos:{before:[],after:[]}}}
