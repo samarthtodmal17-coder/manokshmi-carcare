@@ -1,0 +1,21 @@
+{
+  "name": "manokshmi-carcare",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "node --no-warnings tools/test-adapter.mjs && node --no-warnings tools/test-crash.mjs && node --no-warnings tools/test-upgrade.mjs && node --no-warnings tools/test-versions.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-sql": "^2",
+    "@tauri-apps/plugin-fs": "^2",
+    "@tauri-apps/plugin-updater": "^2",
+    "@tauri-apps/plugin-process": "^2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
