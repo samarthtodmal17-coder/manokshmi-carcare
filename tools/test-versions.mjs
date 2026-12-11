@@ -27,4 +27,7 @@ t('app has no leftover browser-storage code', !/indexedDB|showDirectoryPicker|\b
 t('licence gate runs before the data is loaded', html.indexOf('ensureLicensed()') > 0 && html.indexOf('ensureLicensed()') < html.indexOf('await loadAll();'));
 t('.gitignore keeps keys and build output out', /\*\.key/.test(R('.gitignore')) && /target\//.test(R('.gitignore')));
 const icons = ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon.ico']; t('icons referenced by tauri.conf.json exist', icons.every(i => fs.existsSync(path.join(ROOT, 'src-tauri/icons', i))), icons.filter(i => !fs.existsSync(path.join(ROOT, 'src-tauri/icons', i))));
+t('Rust: whatsapp_installed command exists and is registered', /fn whatsapp_installed\(\) -> bool/.test(main) && /generate_handler!\[[^\]]*whatsapp_installed/.test(main));
+t('Rust: open_external allows whatsapp://send? and still blocks other schemes', main.includes('whatsapp://send?') && /only http, https, mailto and whatsapp/.test(main) && !/starts_with\("file:/.test(main));
+t('app detects WhatsApp through that command', /invoke\('whatsapp_installed'\)/.test(integ));
 t.done(); process.exit(process.exitCode || 0);

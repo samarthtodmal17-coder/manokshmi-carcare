@@ -1,6 +1,6 @@
 [package]
 name = "manokshmi-carcare"
-version = "0.1.4"
+version = "0.1.5"
 description = "Manokshmi CarCare - car wash, detailing and repair shop management (Tauri desktop, SQLite)"
 edition = "2021"
 

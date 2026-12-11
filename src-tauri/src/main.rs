@@ -26,13 +26,17 @@ fn get_device_fingerprint() -> Result<String, String> {
 }
 
 /// Opens a link (WhatsApp / mailto) in the user's default handler. The WebView
-/// blocks window.open(), so the app calls this instead. Only http(s) and mailto
+/// blocks window.open(), so the app calls this instead. Only http(s), mailto and whatsapp://send
 /// are allowed so a crafted string can never launch a program.
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
     let lower = url.to_lowercase();
-    if !(lower.starts_with("https://") || lower.starts_with("http://") || lower.starts_with("mailto:")) {
-        return Err("blocked: only http, https and mailto links can be opened".into());
+    if !(lower.starts_with("https://")
+        || lower.starts_with("http://")
+        || lower.starts_with("mailto:")
+        || lower.starts_with("whatsapp://send?"))
+    {
+        return Err("blocked: only http, https, mailto and whatsapp links can be opened".into());
     }
     if url.len() > 8000 || url.contains('\0') || url.contains('\n') || url.contains('\r') {
         return Err("blocked: invalid link".into());
@@ -50,6 +54,50 @@ fn open_external(url: String) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         Err("open_external is only implemented for Windows".into())
+    }
+}
+
+/// True when the WhatsApp desktop app looks installed (classic install, or the Microsoft Store app).
+/// Only reads the registry / checks a folder; never starts anything. The app falls back to
+/// WhatsApp Web when this says false, and the owner can force either way in Settings.
+#[tauri::command]
+fn whatsapp_installed() -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let reg_ok = |args: &[&str]| -> bool {
+            std::process::Command::new("reg")
+                .args(args)
+                .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+                .output()
+                .map(|o| o.status.success())
+                .unwrap_or(false)
+        };
+        if reg_ok(&["query", "HKCR\\whatsapp"]) {
+            return true;
+        }
+        if reg_ok(&["query", "HKCU\\Software\\Classes\\whatsapp"]) {
+            return true;
+        }
+        if reg_ok(&[
+            "query",
+            "HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModel\\Repository\\Packages",
+            "/f",
+            "5319275A.WhatsAppDesktop",
+            "/k",
+        ]) {
+            return true;
+        }
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            if std::path::Path::new(&local).join("WhatsApp").join("WhatsApp.exe").exists() {
+                return true;
+            }
+        }
+        false
+    }
+    #[cfg(not(windows))]
+    {
+        false
     }
 }
 
@@ -95,7 +143,7 @@ fn main() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .invoke_handler(tauri::generate_handler![get_device_fingerprint, open_external, force_exit, reveal_in_folder])
+        .invoke_handler(tauri::generate_handler![get_device_fingerprint, open_external, whatsapp_installed, force_exit, reveal_in_folder])
         .run(tauri::generate_context!())
         .expect("error while running Manokshmi CarCare");
 }

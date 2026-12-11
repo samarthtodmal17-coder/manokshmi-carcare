@@ -10,7 +10,7 @@
   var IS_TAURI = !!(window.__TAURI__ && window.__TAURI__.core);
   window.IS_TAURI = IS_TAURI;
 
-  var APP_VERSION = '0.1.4';
+  var APP_VERSION = '0.1.5';
   var PRODUCT_ID = 'manokshmi-carcare';
   var LICENSE_API_BASE = 'https://licensing-platform.pages.dev';
   var LICENSE_STORAGE_KEY = 'carCareLicense_v1';
@@ -81,6 +81,14 @@
   };
 
   if(!IS_TAURI) return; // everything below is desktop-only
+
+  /* ---------- is the WhatsApp desktop app installed? (index.html waOpen() uses this) ---------- */
+  window.carcareWaApp = null;
+  window.carcareCheckWa = function(){
+    return window.__TAURI__.core.invoke('whatsapp_installed').then(function(v){ window.carcareWaApp = !!v; plog('whatsapp app installed: ' + !!v); return !!v; })
+      .catch(function(e){ plog('whatsapp_installed failed: ' + errText(e)); window.carcareWaApp = false; return false; });
+  };
+  window.carcareCheckWa();
 
   /* ---------- plain <a target="_blank"> links (e.g. the excise portal) open in the default browser ---------- */
   document.addEventListener('click', function(e){
