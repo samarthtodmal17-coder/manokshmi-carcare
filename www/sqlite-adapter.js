@@ -128,6 +128,16 @@
         var key = k(store, id); delete puts[key]; dels[key] = {store: store, id: id};
         var p = wait(); p.catch(function(){}); return p;
       },
+      // Reads ONE row (used for photos, which are kept out of memory). Sees writes that are still waiting to be saved.
+      get: function(store, id){
+        var key = k(store, id);
+        if(puts[key]) return Promise.resolve(puts[key].obj);
+        return enqueue(async function(){
+          var rows = await sel('SELECT json FROM records WHERE store=$1 AND id=$2', [store, id]);
+          if(!rows.length) return null;
+          try{ return JSON.parse(rows[0].json); }catch(e){ return null; }
+        });
+      },
       // Reads one store, page by page (photos make rows big).  Returns {rows:[obj], bad:n}
       getStore: function(store){
         return enqueue(async function(){
@@ -143,7 +153,7 @@
         });
       },
       // Backup restore: write every backup row, THEN delete rows that are not in the backup
-      // (rows of store 'kv' whose id starts with 'snap-' are kept). entries: [{store,id,obj}]
+      // (rows of store 'kv' whose id starts with 'snap-', and every row of store 'photos', are kept). entries: [{store,id,obj}]
       replaceAll: async function(entries){
         await this.idle();
         var rows = entries.map(function(e){ return {store: e.store, id: e.id, json: JSON.stringify(e.obj)}; });
@@ -151,7 +161,7 @@
         var keep = {}; entries.forEach(function(e){ keep[k(e.store, e.id)] = 1; });
         await enqueue(async function(){
           var all = await sel('SELECT store, id FROM records');
-          var drop = all.filter(function(r){ return !keep[k(r.store, r.id)] && !(r.store === 'kv' && /^snap-/.test(r.id)); });
+          var drop = all.filter(function(r){ return !keep[k(r.store, r.id)] && !(r.store === 'kv' && /^snap-/.test(r.id)) && r.store !== 'photos'; });
           await deleteKeys(drop);
         });
       },

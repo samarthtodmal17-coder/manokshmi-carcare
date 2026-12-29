@@ -99,5 +99,14 @@ const mk = (hooks, opts) => { const db = openFile(':memory:'); const drv = drive
   for(let i = 0; i < 60; i++){ ps.push(a.put(i % 2 ? 'jobs' : 'invoices', 'k' + (i % 7), {id: 'k' + (i % 7), n: i})); if(i % 9 === 0) ps.push(a.del('jobs', 'k3')); await sleep(i % 3); }
   await Promise.all(ps.map(p => p.catch(() => {}))); await a.idle();
   const inv = JSON.parse(rows(db).find(r => r.store === 'invoices' && r.id === 'k6').json).n; t('final value of repeated key is the last one written', inv === 48, inv); }
+// 16. get(): one row, sees still-queued writes; restore keeps every photo row
+{ const {db, a} = mk(); await a.init(); a.put('photos', 'ph1', {id: 'ph1', d: 'data:x'}).catch(() => {});
+  const g1 = await a.get('photos', 'ph1'); t('get sees a write that is not saved yet', g1 && g1.d === 'data:x', g1);
+  await a.idle(); const g2 = await a.get('photos', 'ph1'); t('get reads a saved row', g2 && g2.d === 'data:x', g2);
+  t('get of a missing row is null', (await a.get('photos', 'nope')) === null);
+  await a.put('customers', 'c1', {id: 'c1'}); await a.idle();
+  await a.replaceAll([{store: 'customers', id: 'c2', obj: {id: 'c2'}}]);
+  const ids = rows(db).map(r => r.store + '/' + r.id).join(',');
+  t('restore keeps photos but still removes other leftovers', ids === 'customers/c2,photos/ph1', ids); }
 t.done();
 process.exit(process.exitCode || 0);

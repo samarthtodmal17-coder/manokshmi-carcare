@@ -10,7 +10,7 @@
   var IS_TAURI = !!(window.__TAURI__ && window.__TAURI__.core);
   window.IS_TAURI = IS_TAURI;
 
-  var APP_VERSION = '0.2.0';
+  var APP_VERSION = '0.2.1';
   var PRODUCT_ID = 'manokshmi-carcare';
   var LICENSE_API_BASE = 'https://licensing-platform.pages.dev';
   var LICENSE_STORAGE_KEY = 'carCareLicense_v1';
@@ -19,6 +19,7 @@
   var BACKUP_FOLDER = 'Manokshmi CarCare Backups';
   var EXPORT_FOLDER = 'Manokshmi CarCare Exports';
   var BACKUP_KEEP = 14;
+  var MONTHLY_KEEP = 12;
   window.CARCARE_VERSION = APP_VERSION;
   window.carcarePlog = function(t){ plog(t); };
 
@@ -260,6 +261,15 @@
     await fs.writeTextFile(tmp, text);
     await fs.rename(tmp, file);               // atomic: a crash never leaves a half-written backup
     if(window.__carcareBackupDone) try{ window.__carcareBackupDone(file); }catch(e){}
+    /* one copy per month is kept for a year, so a problem noticed weeks later can still be undone */
+    try{
+      var mfile = await path.join(fp, 'CarCare-month-' + localDate().slice(0, 7) + '.json');
+      if(!(await fs.exists(mfile))){ await fs.writeTextFile(mfile + '.tmp', text); await fs.rename(mfile + '.tmp', mfile); }
+      var ment = await fs.readDir(fp);
+      var mnames = ment.map(function(e){ return e.name; }).filter(function(n){ return n && /^CarCare-month-\d{4}-\d{2}\.json$/.test(n); }).sort();
+      var mdrop = mnames.slice(0, Math.max(0, mnames.length - MONTHLY_KEEP));
+      for(var q = 0; q < mdrop.length; q++){ try{ await fs.remove(await path.join(fp, mdrop[q])); }catch(e2){} }
+    }catch(e3){ plog('monthly backup copy failed: ' + errText(e3)); }
     var entries = await fs.readDir(fp);
     var names = entries.map(function(e){ return e.name; }).filter(function(n){ return n && BACKUP_RE.test(n); }).sort();
     var drop = names.slice(0, Math.max(0, names.length - BACKUP_KEEP));
